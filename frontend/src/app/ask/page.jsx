@@ -16,7 +16,7 @@ function Page() {
         className={`transition-all duration-300 bg-neutral-800 border-r border-neutral-700 
         ${isCollapsed ? "w-16" : "w-64"}`}
       >
-        <div className="flex items-center justify-between p-3 border-b border-neutral-700">
+        <div className="flex items-center justify-between p-2 border-b border-neutral-700">
           {!isCollapsed && (
             <Link href="/ask" className="text-lg font-semibold cursor-pointer">
               Rc Ai
@@ -40,7 +40,7 @@ function Page() {
 
       {/* Main Chat Area */}
       <div className="flex-1 flex flex-col">
-        <div className="flex-1 overflow-y-auto bg-neutral-900 p-4">
+        <div className="flex-1 overflow-y-auto bg-neutral-900 ">
           <HeroPage />
         </div>
       </div>

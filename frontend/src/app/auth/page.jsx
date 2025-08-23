@@ -2,8 +2,8 @@ import React from 'react'
 
 function page() {
   return (
-    <div>authpage</div>
+    <div className="text-center w-full h-full ">Enjoy without login!</div>
   )
 }
 
-export default page
+export default page;

@@ -19,10 +19,28 @@ const threadSlice = createSlice({
     },
     error: null,
   },
-  reducers: {},
+  reducers: {
+    setCurrentThread: (state, action) => {
+      state.currentThread = action.payload;
+    },
+    clearCurrentThread: (state) => {
+      state.currentThread = null;
+    },
+    // For handling streaming responses in real-time
+    addMessageToCurrentThread: (state, action) => {
+      if (state.currentThread) {
+        state.currentThread.messages.push(action.payload);
+      }
+    },
+    updateLastMessage: (state, action) => {
+      if (state.currentThread && state.currentThread.messages.length > 0) {
+        const lastMessage =
+          state.currentThread.messages[state.currentThread.messages.length - 1];
+        lastMessage.content += action.payload;
+      }
+    },
+  },
   extraReducers: (builder) => {
-    // use matchers to handle async thunks (if needed)
-
     // FETCH THREADS
     builder
       .addCase(fetchThreads.pending, (state) => {
@@ -82,6 +100,22 @@ const threadSlice = createSlice({
         state.loading.createThread = true;
         state.error = null;
       })
+      .addCase(createThread.fulfilled, (state, action) => {
+        state.loading.createThread = false;
+        // Update current thread with the response
+        if (action.payload) {
+          state.currentThread = action.payload;
+          // Update threads list
+          const existingThreadIndex = state.threads.findIndex(
+            (thread) => thread._id === action.payload._id
+          );
+          if (existingThreadIndex >= 0) {
+            state.threads[existingThreadIndex] = action.payload;
+          } else {
+            state.threads.unshift(action.payload);
+          }
+        }
+      })
       .addCase(createThread.rejected, (state, action) => {
         state.loading.createThread = false;
         state.error = action.payload || action.error.message;
@@ -89,5 +123,12 @@ const threadSlice = createSlice({
   },
 });
 
-export const threadActions = threadSlice.actions;
+export const threadActions = {
+  ...threadSlice.actions,
+  setCurrentThread: threadSlice.actions.setCurrentThread,
+  clearCurrentThread: threadSlice.actions.clearCurrentThread,
+  addMessageToCurrentThread: threadSlice.actions.addMessageToCurrentThread,
+  updateLastMessage: threadSlice.actions.updateLastMessage,
+};
+
 export default threadSlice.reducer;

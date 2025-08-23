@@ -17,8 +17,8 @@ export const getAllThreads = wrapAsync(async (req, res, next) => {
 });
 
 export const getThreadById = wrapAsync(async (req, res, next) => {
-  const { _id } = req.params;
-  const thread = await Thread.findById(_id);
+  const { id } = req.params;
+  const thread = await Thread.findById(id);
   if (!thread) {
     return next(new expressError("Thread not found", 404));
   }
@@ -28,14 +28,15 @@ export const getThreadById = wrapAsync(async (req, res, next) => {
 });
 
 export const deleteThreadById = wrapAsync(async (req, res, next) => {
-  const { _id } = req.params;
-  const thread = await Thread.findByIdAndDelete(_id);
+  const { id } = req.params;
+
+  const thread = await Thread.findByIdAndDelete(id);
   if (!thread) {
     return next(new expressError("Thread not found", 404));
   }
   res
     .status(200)
-    .json(new ApiResponse(true, null, "Thread deleted successfully"));
+    .json(new ApiResponse(true, id, "Thread deleted successfully"));
 });
 
 export const createThread = wrapAsync(async (req, res, next) => {
@@ -80,10 +81,12 @@ export const createThread = wrapAsync(async (req, res, next) => {
   thread.messages.push({ role: "assistant", content: assistantReply });
 
   // Generate title if new thread
+
+  
   if (!thread.title || thread.title === "New Chat") {
     try {
       const titleCompletion = await groq.chat.completions.create({
-        model: "gemma2-9b-it",
+        model: "openai/gpt-oss-20b",
         messages: [
           {
             role: "system",
@@ -92,11 +95,11 @@ export const createThread = wrapAsync(async (req, res, next) => {
           },
           { role: "user", content: message },
         ],
-        max_tokens: 20,
         temperature: 0.5,
       });
 
-      const generatedTitle = titleCompletion.choices[0]?.message?.content?.trim();
+      const generatedTitle =
+        titleCompletion.choices[0]?.message?.content?.trim();
 
       if (generatedTitle) {
         thread.title = generatedTitle;

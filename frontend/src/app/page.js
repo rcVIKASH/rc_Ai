@@ -1,9 +1,7 @@
-
+import { redirect } from "next/navigation";
 
 function page() {
-  return (
-    <div>page</div>
-  )
+  return redirect("/ask");
 }
 
-export default page
+export default page;
